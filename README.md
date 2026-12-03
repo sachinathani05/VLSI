@@ -1,7 +1,7 @@
 # VLSI Portfolio — Sachin Balappa Athani
 
 MSc Microelectronics · Newcastle University (2025–2026)  
-Design Verification · Analog/IC Layout · RTL Design
+Analog/IC Layout · Physical Design · Mixed-Signal
 
 ---
 
@@ -19,13 +19,14 @@ VLSI/
 │       ├── Project_01_Two_Stage_OTA_45nm/   ← ✅ AC · DC · Transient · Noise · CMRR · PSRR · Corner sweep · DRC/LVS/PEX
 │       ├── Project_02_OTA_LDO_Error_Amplifier/ ← ✅ 79.1dB · 46.87MHz GBW · 77.5° PM · DRC/LVS clean
 │       ├── Project_03_LDO_Voltage_Regulator/   ← ✅ 1.2V/50mA · 9 PVT corners · DRC/LVS/PEX · post-layout verified
-│       └── Project_04_6T_SRAM_Bit-Cell_Array/  ← ✅ CR=2.5 · Read SNM 140.0mV · MC yield 98.5% · 8×8 array · full read-path integration
+│       ├── Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/  ← ✅ CR=2.5 · Read SNM 140.0mV · MC yield 98.5% · 8×8 array · full read-path integration
+│       ├── Project_05_StrongARM_Latch/         ← ✅ 48.7ps decision · 82.4fJ · ABBA layout · 9 PVT corners post-layout
+│       └── Project_06_PLL_1p2GHz_Integer16_CP/ ← 🟡 Full-custom layout · 0.067mm² · DRC/LVS clean · post-layout VCO re-size pending
+├── Device_Simulation/
+│   └── Interface-Trap-MOSFET-COMSOL/       ← COMSOL: MOSCAP 1D · nMOSFET 2D · CMOS inverter (MSc dissertation study)
 ├── RTL_to_GDSII_Projects/
 │   ├── P1_SPI_Master_RTL_Directed_Verification/  ← SPI Mode 0 FSM · 6/6 directed tests passing
-│   ├── P2_AXI4_Lite_UVM_Verification/            ← In progress
-│   ├── P3_RTL_to_GDSII_OpenLane_SKY130/          ← UART RTL-to-GDSII complete — 0 STA violations, GDS exported + 3 depth exercises
-│   ├── P4_STA_Timing_Closure/                    ← In progress
-│   └── P5_RISCV_ALU_Full_Stack/                  ← In progress
+│   └── P3_RTL_to_GDSII_OpenLane_SKY130/          ← UART RTL-to-GDSII complete — 0 STA violations, GDS exported + 3 depth exercises
 ├── Verilog/
 │   ├── Vivado/
 │   │   ├── ALU_4Bit/               ← 5-op ALU · carry + zero flags · synthesis report
@@ -61,14 +62,18 @@ VLSI/
 | [CMOS Inverter](Cadence%20Virtuoso/90nm%20(GPDK090)/CMOS%20Inverter/) | Schematic · Layout · DRC/LVS · DC/transient simulation · VM parametric sweep · LTSpice cross-validation |
 | [Ring Oscillator](Cadence%20Virtuoso/90nm%20(GPDK090)/Ring%20Oscillator/) | **f = 1.45 GHz** (tp = 115 ps/stage) · W-L parametric sweep · freq/power CSV + plots |
 
-**65nm UMC — Standard Cell Design (EEE8127, Newcastle University)**
+**65nm UMC — [Standard Cell Design (EEE8127, Newcastle University)](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/)**
 
-| Experiment | Key Result |
-|-----------|------------|
-| Inverter — full DRC/LVS/PEX | Post-PEX: tpHL +12.3%, energy/cycle +42.6% vs schematic |
-| Fanout analysis (FO0–FO4) | Cin extracted = 1.078 fF vs schematic 0.703 fF (+53%). LE overestimates delay by 60% at FO4 |
-| Wire delay — Elmore RC | Schematic-to-measured crossover at ~55µm. Capacitance 0.113 fF/µm (matches PDK) |
-| Energy–VDD sweep (48-stage chain) | MEP at 0.8V (+25.5% energy saving). EDP minimum at 1.2–1.4V |
+Full report: [Standard Cell Design README](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/)
+
+| Part | Link | Key Result |
+|------|------|------------|
+| A — Inverter | [Part_A/Inverter](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/Inverter/) | Full DRC/LVS/PEX · post-PEX tpHL +12.3%, energy/cycle +42.6% vs schematic |
+| A — Tri-State Inverter | [Part_A/Tristate_Inverter](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/Tristate_Inverter/) | Sizing · layout · pre/post-layout waveforms |
+| A — D Flip-Flop | [Part_A/D_Flip_Flop](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/D_Flip_Flop/) | Master-slave · hierarchical abutment layout · pre/post-layout |
+| B — Exp 1: Fanout (FO0–FO4) | [Part_B/Experiment_1_Fanout](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_1_Fanout/) | Cin extracted = 1.078 fF vs schematic 0.703 fF (+53%) · LE overestimates delay by 60% at FO4 |
+| B — Exp 2: Wire delay (Elmore RC) | [Part_B/Experiment_2_Wire_Delay](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_2_Wire_Delay/) | Crossover at ~55 µm · 0.113 fF/µm (matches PDK) |
+| B — Exp 3: Energy–VDD (48-stage chain) | [Part_B/Experiment_3_Energy_VDD](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_3_Energy_VDD/) | MEP at 0.8 V (+25.5% energy saving) · EDP minimum at 1.2–1.4 V |
 
 **45nm GPDK045 — Analog IC Design Series**
 
@@ -77,15 +82,22 @@ VLSI/
 | [P01 — Two-Stage Miller OTA](Cadence%20Virtuoso/45nm/Project_01_Two_Stage_OTA_45nm/) | Gain 75.6 dB · GBW 57.5 MHz · PM 60.9° · CMRR 76.4 dB · PSRR 164.4 dB · 9-corner sweep · DRC/LVS/PEX | ✅ Complete |
 | [P02 — OTA_LDO Error Amplifier](Cadence%20Virtuoso/45nm/Project_02_OTA_LDO_Error_Amplifier/) | Gain 79.1 dB · GBW 46.87 MHz · PM 77.5° · DRC/LVS clean · M6/M7 parallel strapping fix | ✅ Complete |
 | [P03 — 1.2V LDO Voltage Regulator](Cadence%20Virtuoso/45nm/Project_03_LDO_Voltage_Regulator/) | PM 46.57°–74.99° (schematic) · Post-layout 43.1°–73.8° · 9 PVT corners · DRC/LVS · C-only PEX | ✅ Complete |
+| [P04 — 6T SRAM 8×8 Array](Cadence%20Virtuoso/45nm/Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | Read SNM 140.0 mV · Hold SNM 303 mV · WM 0.703 V · MC yield 98.5% · full read-path integration | ✅ Complete |
+| [P05 — StrongARM Latch](Cadence%20Virtuoso/45nm/Project_05_StrongARM_Latch/) | 48.7 ps decision · 82.4 fJ/comparison · 9.8 mV kickback · ABBA layout · EM fix · 9-corner post-layout signoff | ✅ Complete |
+| [P06 — 1.2 GHz Integer-16 CP-PLL](Cadence%20Virtuoso/45nm/Project_06_PLL_1p2GHz_Integer16_CP/) | Full-custom layout 335×200 µm · DRC/LVS/antenna/IR/EM clean · VCO parasitic finding (≈7 fF/node) | 🟡 Layout done, re-size pending |
+
+---
+
+### Device Simulation — [Interface Traps in MOSFETs (COMSOL)](Device_Simulation/Interface-Trap-MOSFET-COMSOL/)
+MOSCAP 1D → nMOSFET 2D (Dit sweep, mobility decomposition, device scaling) → CMOS inverter. MSc dissertation study.
 
 ---
 
 ### RTL-to-GDSII Projects
 
-**SPI Master — RTL Design & Directed Verification (P1 of 5)**
+**SPI Master — RTL Design & Directed Verification **
 
 - SystemVerilog 5-state Moore FSM, Mode 0 · 6/6 directed tests passing · 6 RTL bugs found and fixed
-- Next: Week 2 UVM environment (seq_item → driver → monitor → scoreboard)
 
 **UART — Full RTL-to-GDSII Flow (OpenLane/SKY130) ✅**
 
@@ -106,11 +118,8 @@ Built from scratch on EASy68K. Round-robin scheduler · 16-register context swit
 
 | Project | Track | Tools |
 |---------|-------|-------|
-| SPI Master UVM Testbench (Week 2+) | Verification | SystemVerilog · UVM · QuestaSim |
-| AXI4-Lite Verification IP | Verification | SystemVerilog · UVM |
-| STA Timing Closure (custom RTL) | Physical Design | OpenSTA · SDC · TCL |
-| RISC-V ALU — Full Stack Integration | Full Stack | RTL → Synthesis → P&R → GDSII |
-| StrongARM Latch, SC Integrator | Analog | Cadence Virtuoso 45nm |
+| PLL post-layout VCO re-size | Analog | Cadence Virtuoso 45nm |
+| Switched-Capacitor Integrator | Analog | Cadence Virtuoso 45nm |
 
 ---
 
