@@ -279,7 +279,7 @@ PMOS sit in **one merged n-well** with an N+ ring to VDD. GPDK045 has no p-well 
 ![DRC clean](Images/drc_clean.jpg)
 *Assura DRC: 0 violations.*
  
-![LVS match](Images/lvs_match.jpg)
+![LVS match](Images/lvs_clean.jpg)
 *Assura LVS: schematic and layout match (13 devices).*
  
 ---
@@ -526,4 +526,3 @@ Moving from 1.2V to the documented 1.1V fixed the 3 failing energy corners with 
 | [`StrongARM_Offset_Reliability_ESD_QA.docx`](StrongARM_Offset_Reliability_ESD_QA.docx) | Systematic vs random offset, failure mechanisms (EM, antenna, hot carriers, latch-up), ESD, and interview Q&A |
 | [`mc_post.py`](mc_post.py) | Per-finger post-layout Monte Carlo script |
 | [`../Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/`](../Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | 6T SRAM bit-cell, 8×8 array and read path |
- 
