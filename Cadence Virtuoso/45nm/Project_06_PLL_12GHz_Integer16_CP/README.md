@@ -5,7 +5,7 @@
 **OS:** CentOS 6 32-bit Linux · VMware Workstation Pro
 **Library:** `PLL_TOP` · Top cell: `SA_PLL_TOP` · Blocks: `VCO_merge`, `chargepump`, `pfd_v2`, `Divider`, `loop_filter`
 
-> **Project 5** in a mixed-signal IC design portfolio targeting Analog Layout and Physical Design Engineer roles.
+> **Project 6** in a mixed-signal IC design portfolio targeting Analog Layout and Physical Design Engineer roles.
 
 > **Circuit source and credit:** the schematic is a BUET student coursework design — [intmushfiq/Design-of-a-CMOS-Integer-16-Charge-Pump-PLL](https://github.com/intmushfiq/Design-of-a-CMOS-Integer-16-Charge-Pump-PLL) (MIT licence). Only the schematic was reused, with small layout-driven changes (§4). The floorplan, every block layout, the top-level integration, all verification and every number in this README are my own work.
 
@@ -86,7 +86,7 @@ The floorplan was written before any layout (Step 2) and revised with the real b
 ![Floorplan](Images/fig_floorplan.jpg)
 *SA_PLL_TOP as placed (to scale) — blocks, rings, Vc junction and pins.*
 
-![Full Chip Layout](Images/pll_top_layout.jpg)
+![Full Chip Layout](Images/PLL_FullChip4.jpg)
 *SA_PLL_TOP full layout, all layers.*
 
 ![Top-Level Schematic](Images/pll_top_schematic.jpg)
@@ -121,7 +121,7 @@ The floorplan was written before any layout (Step 2) and revised with the real b
 - **Vbn/Vbp:** M2 lines each beside its own quiet rail; nearest switching node ≥ 2.5 µm away.
 - **Decap:** MOS caps on the fixed supply (≈ 10× denser than MIM).
 
-![VCO Layout](Images/vco_merge_layout.jpg)
+![VCO Layout](Images/vco_merge.jpg)
 *VCO_merge — interleaved ring, bias block, buffer and decaps.*
 
 ![VCO Bias Mirror](Images/vco_bias_layout.jpg)
@@ -145,7 +145,7 @@ The floorplan was written before any layout (Step 2) and revised with the real b
 - **Replica-bias CP:** the opamp forces the replica branch to the output voltage so I_up = I_dn at the real Vc — 0.015% mismatch at lock.
 - **Common centroid** for the opamp pairs and current sources (mismatch there becomes a DC error the loop cannot remove); mirrored placement only for the switches.
 
-![Charge Pump Layout](Images/chargepump_layout.jpg)
+![Charge Pump Layout](Images/chargepump.jpg)
 *chargepump — Current_Src, cp_opamp, output stack and switches.*
 
 ![Charge Pump Matching](Images/chargepump_cc_zoom.jpg)
@@ -173,7 +173,7 @@ M1 drops overlapped the PCell's own M1 gate bars. Overlapping shapes on one laye
 - **Reset delay ≈ 231 ps** removes the dead zone; matched set paths and a dummy M3 stub on UP so both edges reach the CP together.
 - **DFF feedback on M3** to pass over the NOR's M2 pin tracks.
 
-![PFD Layout](Images/pfd_layout.jpg)
+![PFD Layout](Images/pdf.jpg)
 *pfd_v2 — two DFFs, buffers, AND and delay cells.*
 
 ---
@@ -189,10 +189,10 @@ M1 drops overlapped the PCell's own M1 gate bars. Overlapping shapes on one laye
 - **First stage is speed-critical** (1.2 GHz, ≈ 417 ps per phase); **last stage is leakage-critical** (holds charge ≈ 3.3 ns).
 - **0.4 µm gaps between stages** — abutting would short Qbar to the next stage's D.
 
-![Divider Layout](Images/divider_layout.jpg)
+![Divider Layout](Images/divider.jpg)
 *Divider — four TSPC stages with 0.4 µm gaps.*
 
-![TSPC Cell](Images/tspc_layout.jpg)
+![TSPC Cell](Images/TSPC.jpg)
 *TSPC cell — shared gate columns, clk on M2, short Qbar.*
 
 ---
@@ -210,8 +210,11 @@ M1 drops overlapped the PCell's own M1 gate bars. Overlapping shapes on one laye
 - **C1 at the top edge**, centred under the Vc junction; Vc protected by the grounded M10 plates below, top-metal routing, net5 neighbours and grounded M11 shields on the exit.
 - **Bottom plates to gnd on M9** — an M10 strap would push Metal10 density to 65.5%.
 
-![Loop Filter Layout](Images/loop_filter_layout.jpg)
+![Loop Filter Layout](Images/loop_fliter.jpg)
 *loop_filter — 42 × 12 MIM array, R3 under the array, Vc exit with shields.*
+
+![Loop Filter Zoom](Images/loop_fliter_zoom.jpg)
+*Zoom on the array — unit plates and the M11 straps between same-net units.*
 
 ---
 
@@ -241,7 +244,7 @@ GPDK045 gives one limit (2 mA/µm for M1–M9, 0.1 mA per via cut), so currents 
 | Charge pump | P+ ring |
 | Loop filter | Own P+ ring |
 
-![Guard Rings](Images/guard_ring_corner.jpg)
+![Guard Rings](Images/guard_ring.jpg)
 *VCO double-ring corner — inner P+ (GND), outer N-well (VDD_VCO).*
 
 The P+ ring goes **inside**: it is the only ring that touches the substrate, so it pins the substrate under the block's NMOS (body effect → current → jitter). The N-well ring outside collects carriers from farther away.
@@ -253,7 +256,7 @@ Vc leaves the filter on M11, drops through a 2×2 stack to M3, and runs ≈ 13 �
 ![Vc Shield Diagram](Images/fig_vc_shield.jpg)
 *Vc route (top view) and the coax-style shield cross-section.*
 
-![Vc Shield Layout](Images/vc_shield.jpg)
+![Vc Shield Layout](Images/Vc_routing.jpg)
 *Vc junction in the layout — M2/M3/M4/M11 visible.*
 
 ### 11.3 Signal Routes
@@ -265,7 +268,7 @@ Vc leaves the filter on M11, drops through a 2×2 stack to M3, and runs ≈ 13 �
 | DIV_OUT | M4 above the digital row | ≈ 52 µm from the VCO; distance replaces a shield |
 | REF_IN | Straight from the top pin | Shortest |
 
-![UP/DN Routing](Images/updn_m7_jumpers.jpg)
+![UP/DN Routing](Images/up_dn.jpg)
 *UP/DN around the charge pump — M5/M6 with M7 antenna jumpers and staggered vias.*
 
 ### 11.4 Power and Star Ground
@@ -282,10 +285,10 @@ Each domain has its **own ground rail**, and the rails meet only at the **star p
 ![Power Plan Diagram](Images/fig_power_plan.jpg)
 *Power plan — separate rails per domain, grounds joined only at the star.*
 
-![Power Layers](Images/power_m8_m9.jpg)
+![Power Layers](Images/PLL_FullChip_PW_GND.jpg)
 *Layout with only Metal8 + Metal9 visible.*
 
-![Star Pad](Images/star_pad.jpg)
+![Star Pad](Images/Star_pad.jpg)
 *Star pad — GND_VCO (96-cut landing), GND_A, GND_D and the filter ground meeting at the GND pin.*
 
 ### 11.5 VDD_D Decap
@@ -318,11 +321,11 @@ Charge per PFD spike ≈ 244 µA × 20 ps ≈ 5 fC; for < 10 mV bounce C ≥ 0.5
 
 **ANT.5.V10 waiver:** the flagged cuts are MIM top-plate Via10s, isolated from every gate during their own etch until M11 joins them. The deck credits a protection diode only on the gate's own M1; the failing gate is the CP buffer input (4 small gates inside a matched array). A 4 µm² diode was added on the Vc route; the deck-clean fix is listed in §18.
 
-![DRC Summary](Images/drc_summary.jpg)
-*Top-level DRC — only the waived CONT.SP.2 remains.*
+![DRC Summary](Images/drc_summary.png)
+*Top-level DRC (flat copy) — only the waived CONT.SP.2 remains.*
 
-![LVS Report](Images/lvs_match.jpg)
-*Top-level LVS — schematic and layout match.*
+![LVS Report](Images/lvs_match.png)
+*Top-level LVS (flat copy) — schematic and layout match.*
 
 **Density:** every layer fails the per-window minimum (empty silicon around small blocks). This is fixed by dummy fill at the end, after keep-outs are defined around Vc, R3, C1 and the VCO core — filling now would have to be redone after the VCO re-size.
 
@@ -365,8 +368,8 @@ Line 2143 placed extracted MIM caps using a `g45cmim ivpcell` view that does not
 | Transistors | 291 PMOS + 248 NMOS + 18 LVT ✅ |
 | Parasitics | 8,299 R + 10,061 C · 6,323 nets |
 
-![Extracted View](Images/rcx_extracted_view.jpg)
-*RCX completed — av_extracted view.*
+![Extracted View](Images/rcx_extracted_view.png)
+*RCX run on the flat top-level copy completed successfully.*
 
 ---
 
@@ -387,12 +390,6 @@ Three separate causes: the 2 µs run crashed at 1.948 µs because saving every n
 
 The divider output is exactly f_vco/16 throughout, and the PFD/CP/filter slew Vc up as they should — **the loop is healthy; only the VCO range is wrong.** Vc runs out of headroom before the VCO reaches 1.2 GHz, so the PLL does not lock post-layout.
 
-![Schematic Lock](Images/schematic_lock_vc.jpg)
-*Schematic PLL — Vc settles and the loop locks at 1.2 GHz.*
-
-![Post-Layout Waveforms](Images/post_layout_vc_clk.jpg)
-*Post-layout — Vc keeps ramping, CLK_OUT oscillates below 1.2 GHz.*
-
 ![Tuning Curve](Images/fig_post_layout_tuning.jpg)
 *From the exported post-layout waveforms: Vc and f_vco vs time, and the extracted tuning curve against the schematic one.*
 
@@ -402,9 +399,6 @@ Summing the extracted capacitors per net: **≈ 7.2 fF on each of the 7 ring nod
 
 ![Parasitic C per Net](Images/fig_vco_parasitic_c.jpg)
 *Extracted capacitance per VCO net — ≈ 7 fF on every ring node.*
-
-![Parasitic C Table](Images/vco_parasitic_c_ciw.jpg)
-*CIW output — top VCO nets by parasitic C.*
 
 ### 15.4 Fix (Defined, Not Yet Applied)
 
@@ -489,6 +483,6 @@ The filter's C0/C1 ratio was protected by using one unit size; common centroid w
 |---|---|
 | [`PLL_Layout_Record.docx`](PLL_Layout_Record.docx) | Full step-by-step record (Parts A–H): floorplan, every block, top-level integration, EM/IR, antenna, extraction and the post-layout finding — every decision, error, fix and interview Q&A |
 | [`PLL_Floorplan_Record_Step2.docx`](PLL_Floorplan_Record_Step2.docx) | Original floorplan: budgets, noise roles, isolation and supply plan |
-| [`../Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/`](../Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | 6T SRAM bit-cell, 8×8 array and read path |
+| [`../Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/`](../Project_04_6T_SRAM_Bit-Cell_Array_%288x8%29/) | 6T SRAM bit-cell, 8×8 array and read path |
 
 > PDK files and GDS are not included (GPDK045 is Cadence-licensed).
