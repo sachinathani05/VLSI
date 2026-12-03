@@ -1,155 +1,129 @@
-# 45nm Analog IC Design — GPDK045
+# VLSI Portfolio — Sachin Balappa Athani
 
-**Process:** GPDK045 v5.0 · 45nm · VDD = 1.2V (OTA) / 1.8V (LDO) / 1.1V (StrongARM, PLL)  
-**Tool stack:** Cadence Virtuoso IC615 · Spectre MMSIM121 · ADE L / ADE XL · Assura DRC / LVS / RCX  
-**OS:** CentOS 6 32-bit Linux · VMware Workstation Pro
-
----
-
-## Projects
-
-| # | Project | Status | Flow Completed |
-|---|---|---|---|
-| 01 | [Two-Stage Miller-Compensated OTA](Project_01_Two_Stage_OTA_45nm/) | ✅ Complete | Schematic → DC/AC/Transient/Noise/CMRR/PSRR → Corner sweep (9 PVT) → Layout → DRC/LVS/PEX signoff · M6 series-chain defect found and root-caused |
-| 02 | [OTA_LDO Error Amplifier](Project_02_OTA_LDO_Error_Amplifier/) | ✅ Complete | Schematic → Layout → DRC (0 violations) → LVS (2 waivers) → STB verified: 79.1 dB · 46.87 MHz GBW · 77.5° PM · M6/M7 parallel strapping fix |
-| 03 | [1.2V LDO Voltage Regulator](Project_03_LDO_Voltage_Regulator/) | ✅ Complete | Full sub-system: OTA_LDO + MP pass array + compensation network → Schematic STB (46.57°–74.99° across 100µA–50mA) → Layout → DRC/LVS → C-only PEX → Post-layout STB (43.1°–73.8° all 9 PVT corners) |
-| 04 | [6T SRAM Bit-Cell & 8×8 Array + Read Path](Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | ✅ Complete | SNM butterfly curves · Read/Write margin · Monte Carlo yield · DRC/LVS · Pre/post-layout · Sense amp · Precharge/EQ · Full 8×8 read-path integration (schematic + PEX) |
-| 05 | [StrongARM Latch Comparator](Project_05_StrongARM_Latch/) | ✅ Complete | Schematic → Sims 1–7 (decision time, offset, kickback, energy, PVT, fmax) → ABBA common-centroid layout → DRC/LVS/RCX → energy-spec fix → EM via fix → 9-corner post-layout signoff → per-finger post-layout Monte Carlo |
-| 06 | [1.2 GHz Integer-16 Charge-Pump PLL — Full-Custom Layout](Project_06_PLL_1p2GHz_Integer16_CP/) | ✅ Complete | PFD + CP + 7-stage ring VCO + TSPC ÷16 + loop filter → floorplan → block layouts → 335×200 µm top level → DRC/LVS/antenna/IR/EM → RCX → post-layout VCO finding (≈7 fF/node parasitics) |
-| 07 | Switched-Capacitor Integrator | 🔜 Planned | Charge injection · Capacitor matching · MOM layout |
+MSc Microelectronics · Newcastle University (2025–2026)  
+Analog/IC Layout · Physical Design · Mixed-Signal
 
 ---
 
-## Key Results at a Glance
-
-### Project 01 — Two-Stage OTA
-
-| Parameter | Result |
-|---|---|
-| DC gain | 75.6 dB |
-| GBW | 57.5 MHz |
-| Phase margin (TT/27°C) | 60.9° |
-| Slew rate (rising) | 64.5 V/µs |
-| CMRR | 76.4 dB |
-| PSRR | 164.4 dB |
-| Thermal noise floor | 9.5 nV/√Hz |
-| DRC | ✅ 0 violations |
-| LVS | ✅ Matched (2 waivers) |
-| PEX | ✅ Extracted — M6 series-chain defect root-caused |
-
-### Project 02 — OTA_LDO Error Amplifier
-
-| Parameter | Result |
-|---|---|
-| DC gain | 79.1 dB |
-| GBW | 46.87 MHz |
-| Phase margin | 77.5° |
-| DRC | ✅ 0 violations |
-| LVS | ✅ Matched (2 waivers) |
-| M6/M7 layout defect | ✅ Fixed — parallel strapping applied |
-
-### Project 03 — 1.2V LDO Voltage Regulator
-
-| Parameter | Result |
-|---|---|
-| VOUT regulated | 1.200V |
-| Load range | 100µA – 50mA |
-| Schematic PM (worst load) | 46.57° @ 100µA |
-| Schematic PM (full load) | 74.99° @ 50mA |
-| Post-layout PM (all 9 PVT) | 43.1°–73.8° — all pass |
-| Line regulation | 0.19 mV/V |
-| Load regulation | 0.094 mV (0→50mA) |
-| PSR @ 100Hz | 71.8 dB |
-| Dropout @ 50mA | ~220mV |
-| DRC | ✅ 0 violations |
-| LVS | ✅ Matched (5 waivers) |
-
-### Project 04 — 6T SRAM Bit-Cell & 8×8 Array
-
-| Parameter | Result |
-|---|---|
-| Final sizing | CR=2.5 (PD=450nm/PG=180nm) · PR=0.67 (PU=120nm) |
-| Read SNM — pre / post-layout | 140.0mV / 138.6mV |
-| Hold SNM — pre / post-layout | 303mV / 303.1mV |
-| Write Margin — pre / post-layout | 0.703V / 0.703V |
-| Read SNM worst corner | SF @ 125°C = 53.6mV (documented limitation) |
-| Monte Carlo yield (200 runs, SNM > 100mV) | Mean=120.7mV · σ=10.1mV · 98.5% |
-| 8×8 array BL capacitance / access time | 3.22fF / 11.2ps |
-| Full read-path integration | ✅ PASSED — schematic + post-layout (precharge_eq + 8×8 array + sense_amp) |
-| DRC (bit-cell + array) | ✅ 0 violations |
-| LVS (bit-cell + array) | ✅ Matched |
-
-### Project 05 — StrongARM Latch Comparator (post-layout, VDD = 1.1V)
-
-| Parameter | Result |
-|---|---|
-| Decision time @ 10 mV (TT / worst SS-125°C) | 48.7 ps / 94.4 ps |
-| Energy per comparison (TT / worst FF-125°C) | 82.4 fJ / 92.2 fJ — 9/9 corners under 100 fJ |
-| Kickback | 9.8 mV |
-| Layout | ABBA common-centroid input pair + dummies |
-| Electromigration | Tail-source via at 3× limit → fixed with 2×2 via array |
-| Systematic offset (well-proximity) | ≈ 1 mV, documented |
-| DRC / LVS | ✅ Clean / ✅ Matched |
-
-### Project 06 — 1.2 GHz Integer-16 Charge-Pump PLL (full-custom layout)
-
-| Parameter | Result |
-|---|---|
-| Schematic lock | 75 MHz ref → 1.20001 GHz (N = 16) |
-| Charge-pump current / mismatch | 49.07 µA / I_up − I_dn = 0.015% at lock |
-| Top-level area | 335 × 200 µm = 0.067 mm² (≈ 9× smaller than reference layout) |
-| IR drop | < 4 mV on every rail |
-| DRC / LVS / antenna | ✅ Clean (2 documented waivers) / ✅ Matched / ✅ Fixed |
-| Post-layout finding | VCO reaches ≈ 0.75 GHz — root-caused to ≈ 7 fF wiring C per ring node; re-size against extracted parasitics documented as optional future work |
-| Schematic credit | BUET coursework schematic (MIT); layout, verification and all numbers are original |
-
----
-
-## Design Flow Progression
+## Repository Structure
 
 ```
-Project 01          Project 02              Project 03
-─────────           ─────────────────────   ────────────────────────────────
-Schematic           Schematic               System integration
-    │               (adds real PDK              (OTA_LDO + MP pass + network)
-    ▼               Cc/Rz devices)          Schematic STB sweep
-DC/AC/Transient         │                   Layout floorplan
-Noise/CMRR/PSRR         ▼                   DRC/LVS signoff
-    │               Layout                  C-only PEX extraction
-    ▼               (ABBA, parallel         Netlist correction (6 fix types)
-Corner sweep        strapping M6/M7,        Post-layout STB (9 PVT corners)
-(9 PVT, ADE XL)     Cc 4×4 array, Rz)
-    │                   │
-    ▼                   ▼
-Layout              DRC/LVS signoff
-DRC/LVS/PEX         STB convergence
-Post-PEX debug      solution (V_TEMP
-(M6 series chain    + L_TEMP + inner
- root-caused)        iprobe pattern)
+VLSI/
+├── Cadence Virtuoso/
+│   ├── 90nm (GPDK090)/
+│   │   ├── CMOS Inverter/          ← Schematic · Layout · DRC/LVS · Parametric sweep · LTSpice cross-check
+│   │   └── Ring Oscillator/        ← 1.45 GHz · W-L parametric sweep · freq/power CSV + plots
+│   ├── 65nm (UMC)/
+│   │   └── Standard Cell Design (EEE8127)/  ← Inverter · Tri-State Inv · DFF · Fanout · Wire delay · Energy-VDD
+│   └── 45nm/
+│       ├── Project_01_Two_Stage_OTA_45nm/   ← ✅ AC · DC · Transient · Noise · CMRR · PSRR · Corner sweep · DRC/LVS/PEX
+│       ├── Project_02_OTA_LDO_Error_Amplifier/ ← ✅ 79.1dB · 46.87MHz GBW · 77.5° PM · DRC/LVS clean
+│       ├── Project_03_LDO_Voltage_Regulator/   ← ✅ 1.2V/50mA · 9 PVT corners · DRC/LVS/PEX · post-layout verified
+│       ├── Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/  ← ✅ CR=2.5 · Read SNM 140.0mV · MC yield 98.5% · 8×8 array · full read-path integration
+│       ├── Project_05_StrongARM_Latch/         ← ✅ 48.7ps decision · 82.4fJ · ABBA layout · 9 PVT corners post-layout
+│       └── Project_06_PLL_1p2GHz_Integer16_CP/ ← ✅ Full-custom layout · 0.067mm² · DRC/LVS clean · post-layout VCO parasitic finding root-caused
+├── Device_Simulation/
+│   └── Interface-Trap-MOSFET-COMSOL/       ← COMSOL: MOSCAP 1D · nMOSFET 2D · CMOS inverter (MSc dissertation study)
+├── RTL_to_GDSII_Projects/
+│   ├── P1_SPI_Master_RTL_Directed_Verification/  ← SPI Mode 0 FSM · 6/6 directed tests passing
+│   └── P3_RTL_to_GDSII_OpenLane_SKY130/          ← UART RTL-to-GDSII complete — 0 STA violations, GDS exported + 3 depth exercises
+├── Verilog/
+│   ├── Vivado/
+│   │   ├── ALU_4Bit/               ← 5-op ALU · carry + zero flags · synthesis report
+│   │   ├── UART Transmitter FSM/   ← Baud gen + 4-state FSM · waveform
+│   │   ├── Traffic Light Controller/   ← Moore FSM · FPGA constraints (.xdc)
+│   │   └── 4-Bit Counter/          ← Synchronous counter · testbench
+│   └── iverilog/
+│       ├── Sequence Detector FSM (Moore)/  ← 101-pattern · two-process FSM · waveform
+│       ├── 1 Bit Full Adder/
+│       ├── 4-Bit Synchronous Counter/
+│       ├── 8 Bit Register/
+│       ├── ALU 4/
+│       ├── Baud Rate Generator/
+│       ├── Comparator/
+│       ├── D Flip Flop/
+│       └── Mux 4x1/
+├── Fundamentals/
+│   └── Sequential Logic/           ← D/SR/JK latches & flip-flops · counters · shift registers
+└── RTOS/
+    └── RTOS in M68K Assembly/      ← Round-robin · mutex · context switching · 6 system calls
 ```
 
 ---
 
-## Recurring Themes Across Projects
+## Highlights
 
-| Finding | Project 1 | Project 2 | Project 3 |
-|---|---|---|---|
-| Multi-finger series-chain defect | Found, root-caused | Fixed before LVS | N/A (single-finger pass device) |
-| Bistable DC convergence | At schematic level | V_TEMP+L_TEMP solution developed | Same solution reused + extended |
-| LVS vs extractor discrepancy | VIN+_avConflict | Pin purpose labels | C-only PEX strips designed resistors |
-| 32-bit model substitution | g45ncap1/g45rspp | Same | g45rnspp/g45rspp/g45ncap1 all |
-| Global `gnd!` for substrate taps | Documented | Applied | Applied + Ntap for Nwell too |
+### Cadence Virtuoso — Analog IC Design
+
+**90nm GPDK090**
+
+| Project | Key Results |
+|---------|-------------|
+| [CMOS Inverter](Cadence%20Virtuoso/90nm%20(GPDK090)/CMOS%20Inverter/) | Schematic · Layout · DRC/LVS · DC/transient simulation · VM parametric sweep · LTSpice cross-validation |
+| [Ring Oscillator](Cadence%20Virtuoso/90nm%20(GPDK090)/Ring%20Oscillator/) | **f = 1.45 GHz** (tp = 115 ps/stage) · W-L parametric sweep · freq/power CSV + plots |
+
+**65nm UMC — [Standard Cell Design (EEE8127, Newcastle University)](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/)**
+
+Full report: [Standard Cell Design README](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/)
+
+| Part | Link | Key Result |
+|------|------|------------|
+| A — Inverter | [Part_A/Inverter](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/Inverter/) | Full DRC/LVS/PEX · post-PEX tpHL +12.3%, energy/cycle +42.6% vs schematic |
+| A — Tri-State Inverter | [Part_A/Tristate_Inverter](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/Tristate_Inverter/) | Sizing · layout · pre/post-layout waveforms |
+| A — D Flip-Flop | [Part_A/D_Flip_Flop](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_A/D_Flip_Flop/) | Master-slave · hierarchical abutment layout · pre/post-layout |
+| B — Exp 1: Fanout (FO0–FO4) | [Part_B/Experiment_1_Fanout](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_1_Fanout/) | Cin extracted = 1.078 fF vs schematic 0.703 fF (+53%) · LE overestimates delay by 60% at FO4 |
+| B — Exp 2: Wire delay (Elmore RC) | [Part_B/Experiment_2_Wire_Delay](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_2_Wire_Delay/) | Crossover at ~55 µm · 0.113 fF/µm (matches PDK) |
+| B — Exp 3: Energy–VDD (48-stage chain) | [Part_B/Experiment_3_Energy_VDD](Cadence%20Virtuoso/65nm%20(UMC)/Standard%20Cell%20Design%20(EEE8127)/Part_B/Experiment_3_Energy_VDD/) | MEP at 0.8 V (+25.5% energy saving) · EDP minimum at 1.2–1.4 V |
+
+**45nm GPDK045 — Analog IC Design Series**
+
+| Project | Key Results | Status |
+|---------|-------------|--------|
+| [P01 — Two-Stage Miller OTA](Cadence%20Virtuoso/45nm/Project_01_Two_Stage_OTA_45nm/) | Gain 75.6 dB · GBW 57.5 MHz · PM 60.9° · CMRR 76.4 dB · PSRR 164.4 dB · 9-corner sweep · DRC/LVS/PEX | ✅ Complete |
+| [P02 — OTA_LDO Error Amplifier](Cadence%20Virtuoso/45nm/Project_02_OTA_LDO_Error_Amplifier/) | Gain 79.1 dB · GBW 46.87 MHz · PM 77.5° · DRC/LVS clean · M6/M7 parallel strapping fix | ✅ Complete |
+| [P03 — 1.2V LDO Voltage Regulator](Cadence%20Virtuoso/45nm/Project_03_LDO_Voltage_Regulator/) | PM 46.57°–74.99° (schematic) · Post-layout 43.1°–73.8° · 9 PVT corners · DRC/LVS · C-only PEX | ✅ Complete |
+| [P04 — 6T SRAM 8×8 Array](Cadence%20Virtuoso/45nm/Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | Read SNM 140.0 mV · Hold SNM 303 mV · WM 0.703 V · MC yield 98.5% · full read-path integration | ✅ Complete |
+| [P05 — StrongARM Latch](Cadence%20Virtuoso/45nm/Project_05_StrongARM_Latch/) | 48.7 ps decision · 82.4 fJ/comparison · 9.8 mV kickback · ABBA layout · EM fix · 9-corner post-layout signoff | ✅ Complete |
+| [P06 — 1.2 GHz Integer-16 CP-PLL](Cadence%20Virtuoso/45nm/Project_06_PLL_1p2GHz_Integer16_CP/) | Full-custom layout 335×200 µm · DRC/LVS/antenna/IR/EM clean · VCO parasitic finding (≈7 fF/node) | ✅ Complete |
 
 ---
 
-## Environment
+### Device Simulation — [Interface Traps in MOSFETs (COMSOL)](Device_Simulation/Interface-Trap-MOSFET-COMSOL/)
+MOSCAP 1D → nMOSFET 2D (Dit sweep, mobility decomposition, device scaling) → CMOS inverter. MSc dissertation study.
 
-| Item | Detail |
-|---|---|
-| Schematic / Layout | Cadence Virtuoso IC615 |
-| Simulator | Spectre MMSIM121 (32-bit) |
-| Simulation environment | ADE L · ADE XL |
-| DRC / LVS / PEX | Assura 4.1 (DRC · LVS · RCX) |
-| PDK | GPDK045 v5.0 · 45nm |
-| OS | CentOS 6 32-bit · VMware Workstation Pro |
-| Model workaround | PTM BSIM4 redirect — all Verilog-A models bypassed for 32-bit compatibility |
+---
+
+### RTL-to-GDSII Projects
+
+**SPI Master — RTL Design & Directed Verification **
+
+- SystemVerilog 5-state Moore FSM, Mode 0 · 6/6 directed tests passing · 6 RTL bugs found and fixed
+
+**UART — Full RTL-to-GDSII Flow (OpenLane/SKY130) ✅**
+
+- **Synthesis:** 267 cells · 60 flip-flops · 3034.16 µm² · 0 CHECK problems
+- **STA:** 0 setup/hold violations across all 9 PVT corners · worst setup 10.55 ns · worst hold 0.144 ns
+- **Routing:** 0 congestion overflow · 0 antenna violations · 0 DRC violations
+- **Sign-off:** DRC clean (Magic + KLayout cross-check) · LVS matched uniquely (Netgen) · 3 GDSII files exported
+- **Exercises:** [Timing stress-test & ECO ceiling](RTL_to_GDSII_Projects/P3_RTL_to_GDSII_OpenLane_SKY130/Exercise1_Timing/) · [Congestion boundary hunt](RTL_to_GDSII_Projects/P3_RTL_to_GDSII_OpenLane_SKY130/Exercise2_Congestion/) · [Manual OpenROAD Tcl driving](RTL_to_GDSII_Projects/P3_RTL_to_GDSII_OpenLane_SKY130/Exercise3_ManualPD/)
+
+---
+
+### RTOS in M68K Assembly (EEE8087 — Newcastle University)
+Built from scratch on EASy68K. Round-robin scheduler · 16-register context switching · mutex · 6 system calls via `trap #0`.
+
+---
+
+## In Progress
+
+| Project | Track | Tools |
+|---------|-------|-------|
+| Switched-Capacitor Integrator | Analog | Cadence Virtuoso 45nm |
+
+---
+
+## Contact
+
+📧 sachinathani05@gmail.com  
+🔗 [linkedin.com/in/sachin-athani](https://www.linkedin.com/in/sachin-athani)  
+📍 Newcastle, UK · Graduate Route Visa
