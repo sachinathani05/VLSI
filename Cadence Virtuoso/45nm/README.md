@@ -1,6 +1,6 @@
 # 45nm Analog IC Design — GPDK045
 
-**Process:** GPDK045 v5.0 · 45nm · VDD = 1.2V (OTA) / 1.8V (LDO)  
+**Process:** GPDK045 v5.0 · 45nm · VDD = 1.2V (OTA) / 1.8V (LDO) / 1.1V (StrongARM, PLL)  
 **Tool stack:** Cadence Virtuoso IC615 · Spectre MMSIM121 · ADE L / ADE XL · Assura DRC / LVS / RCX  
 **OS:** CentOS 6 32-bit Linux · VMware Workstation Pro
 
@@ -13,9 +13,10 @@
 | 01 | [Two-Stage Miller-Compensated OTA](Project_01_Two_Stage_OTA_45nm/) | ✅ Complete | Schematic → DC/AC/Transient/Noise/CMRR/PSRR → Corner sweep (9 PVT) → Layout → DRC/LVS/PEX signoff · M6 series-chain defect found and root-caused |
 | 02 | [OTA_LDO Error Amplifier](Project_02_OTA_LDO_Error_Amplifier/) | ✅ Complete | Schematic → Layout → DRC (0 violations) → LVS (2 waivers) → STB verified: 79.1 dB · 46.87 MHz GBW · 77.5° PM · M6/M7 parallel strapping fix |
 | 03 | [1.2V LDO Voltage Regulator](Project_03_LDO_Voltage_Regulator/) | ✅ Complete | Full sub-system: OTA_LDO + MP pass array + compensation network → Schematic STB (46.57°–74.99° across 100µA–50mA) → Layout → DRC/LVS → C-only PEX → Post-layout STB (43.1°–73.8° all 9 PVT corners) |
-| 04 | [6T SRAM Bit-Cell & 8×8 Array + Read Path](Project_04_6T_SRAM%20_Bit-Cell_Array_(8×8)/) | ✅ Complete | SNM butterfly curves · Read/Write margin · Monte Carlo yield · DRC/LVS · Pre/post-layout · Sense amp · Precharge/EQ · Full 8×8 read-path integration (schematic + PEX) |
-| 05 | StrongARM Latch | 🔜 Planned | Metastability · Common-centroid layout · PEX timing |
-| 06 | Switched-Capacitor Integrator | 🔜 Planned | Charge injection · Capacitor matching · MOM layout |
+| 04 | [6T SRAM Bit-Cell & 8×8 Array + Read Path](Project_04_6T_SRAM_Bit-Cell_Array_(8x8)/) | ✅ Complete | SNM butterfly curves · Read/Write margin · Monte Carlo yield · DRC/LVS · Pre/post-layout · Sense amp · Precharge/EQ · Full 8×8 read-path integration (schematic + PEX) |
+| 05 | [StrongARM Latch Comparator](Project_05_StrongARM_Latch/) | ✅ Complete | Schematic → Sims 1–7 (decision time, offset, kickback, energy, PVT, fmax) → ABBA common-centroid layout → DRC/LVS/RCX → energy-spec fix → EM via fix → 9-corner post-layout signoff → per-finger post-layout Monte Carlo |
+| 06 | [1.2 GHz Integer-16 Charge-Pump PLL — Full-Custom Layout](Project_06_PLL_1p2GHz_Integer16_CP/) | 🟡 Layout signed off · post-layout re-size pending | PFD + CP + 7-stage ring VCO + TSPC ÷16 + loop filter → floorplan → block layouts → 335×200 µm top level → DRC/LVS/antenna/IR/EM → RCX → post-layout VCO finding (≈7 fF/node parasitics) |
+| 07 | Switched-Capacitor Integrator | 🔜 Planned | Charge injection · Capacitor matching · MOM layout |
 
 ---
 
@@ -77,6 +78,30 @@
 | Full read-path integration | ✅ PASSED — schematic + post-layout (precharge_eq + 8×8 array + sense_amp) |
 | DRC (bit-cell + array) | ✅ 0 violations |
 | LVS (bit-cell + array) | ✅ Matched |
+
+### Project 05 — StrongARM Latch Comparator (post-layout, VDD = 1.1V)
+
+| Parameter | Result |
+|---|---|
+| Decision time @ 10 mV (TT / worst SS-125°C) | 48.7 ps / 94.4 ps |
+| Energy per comparison (TT / worst FF-125°C) | 82.4 fJ / 92.2 fJ — 9/9 corners under 100 fJ |
+| Kickback | 9.8 mV |
+| Layout | ABBA common-centroid input pair + dummies |
+| Electromigration | Tail-source via at 3× limit → fixed with 2×2 via array |
+| Systematic offset (well-proximity) | ≈ 1 mV, documented |
+| DRC / LVS | ✅ Clean / ✅ Matched |
+
+### Project 06 — 1.2 GHz Integer-16 Charge-Pump PLL (full-custom layout)
+
+| Parameter | Result |
+|---|---|
+| Schematic lock | 75 MHz ref → 1.20001 GHz (N = 16) |
+| Charge-pump current / mismatch | 49.07 µA / I_up − I_dn = 0.015% at lock |
+| Top-level area | 335 × 200 µm = 0.067 mm² (≈ 9× smaller than reference layout) |
+| IR drop | < 4 mV on every rail |
+| DRC / LVS / antenna | ✅ Clean (2 documented waivers) / ✅ Matched / ✅ Fixed |
+| Post-layout finding | VCO reaches ≈ 0.75 GHz — root-caused to ≈ 7 fF wiring C per ring node; re-size is next step |
+| Schematic credit | BUET coursework schematic (MIT); layout, verification and all numbers are original |
 
 ---
 
