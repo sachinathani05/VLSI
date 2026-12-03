@@ -125,7 +125,7 @@ The floorplan was written before any layout (Step 2) and revised with the real b
 *VCO_merge — interleaved ring, bias block, buffer and decaps.*
 
 ![VCO Bias Mirror](Images/vco_bias_layout.jpg)
-*VCO_bias — ABBA × 6 common-centroid mirror with edge dummies.*
+*VCO_bias — top row: the 24-unit PMOS bias mirror (ABBA × 6 common centroid) with edge dummies, Vbp out on the right; bottom row: MN_VC (Vc input, left), the bias resistors (centre) and MN_DIO (Vbn, right).*
 
 ### 5.1 Debug History
 
@@ -149,7 +149,7 @@ The floorplan was written before any layout (Step 2) and revised with the real b
 *chargepump — Current_Src, cp_opamp, output stack and switches.*
 
 ![Charge Pump Matching](Images/chargepump_cc_zoom.jpg)
-*Zoom on the common-centroid current sources / opamp input pairs.*
+*Charge pump zoom — matched device arrays and their M1/M2 straps.*
 
 ### 6.1 Debug History — The LOD Effect (Major)
 
